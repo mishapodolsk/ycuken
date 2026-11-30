@@ -33,10 +33,10 @@ public partial class MainWindow : Window
     private string? _trayError;
 
     // Индексы вкладок: по ним же ходят пункты меню трея.
-    private const int ExceptionsTab = 1;
-    private const int ForcedTab = 2;
-    private const int KeyBindingsTab = 3;
-    private const int HelpTab = 4;
+    // Вкладок четыре: «Общие», «Клавиши», «Словари», «О программе».
+    private const int DictionariesTab = 1;
+    private const int KeyBindingsTab = 2;
+    private const int AboutTab = 3;
 
     // Короткие подписи для сводки на «Общих» и в «Помощи»: заголовки действий
     // в Hotkeys слишком длинные для строки «Pause — …».
@@ -373,18 +373,12 @@ public partial class MainWindow : Window
             SaveSoundSetting();
         };
 
-        var exceptionsItem = new MenuItem { Header = "Исключения…" };
-        exceptionsItem.Click += (_, _) =>
+        // Одна вкладка на все списки: слова, программы и принудительные пары.
+        var dictionariesItem = new MenuItem { Header = "Словари…" };
+        dictionariesItem.Click += (_, _) =>
         {
             ShowFromTray();
-            Tabs.SelectedIndex = ExceptionsTab;
-        };
-
-        var forcedItem = new MenuItem { Header = "Принудительные замены…" };
-        forcedItem.Click += (_, _) =>
-        {
-            ShowFromTray();
-            Tabs.SelectedIndex = ForcedTab;
+            Tabs.SelectedIndex = DictionariesTab;
         };
 
         // Та же инструкция, что на вкладке: человек ищет помощь там, где ищут её всегда.
@@ -392,7 +386,7 @@ public partial class MainWindow : Window
         helpItem.Click += (_, _) =>
         {
             ShowFromTray();
-            Tabs.SelectedIndex = HelpTab;
+            Tabs.SelectedIndex = AboutTab;
         };
 
         // Клавиши заняты в другой программе — человеку нужно туда, а не в «Общие».
@@ -423,8 +417,7 @@ public partial class MainWindow : Window
         menu.Items.Add(openItem);
         menu.Items.Add(autoItem);
         menu.Items.Add(_soundItem);
-        menu.Items.Add(exceptionsItem);
-        menu.Items.Add(forcedItem);
+        menu.Items.Add(dictionariesItem);
         menu.Items.Add(keysItem);
         menu.Items.Add(helpItem);
         menu.Items.Add(_autoStartItem);
@@ -484,7 +477,7 @@ public partial class MainWindow : Window
     {
         // Список работающих программ берём в момент открытия вкладки, а не при старте:
         // к этому моменту он уже актуален.
-        if (Tabs.SelectedIndex == 1 && e.OriginalSource == Tabs)
+        if (Tabs.SelectedIndex == DictionariesTab && e.OriginalSource == Tabs)
             RefreshProcessPicker();
     }
 

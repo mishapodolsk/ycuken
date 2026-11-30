@@ -13,10 +13,11 @@
     <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
     <Platforms>AnyCPU;x64</Platforms>
     <PlatformTarget>x64</PlatformTarget>
-    <Version>0.8.0</Version>
+    <Version>0.8.1</Version>
     <Product>Йцукен</Product>
     <AssemblyTitle>Йцукен</AssemblyTitle>
     <Company>Ycuken</Company>
+    <Copyright>© 2026 Михаил Кондратьев при участии DeepSeek</Copyright>
     <Description>Автопереключатель раскладки RU/EN для Windows</Description>
   </PropertyGroup>
 

@@ -66,13 +66,13 @@ internal static class Program
             Check("подсказка трея не пустая", !string.IsNullOrWhiteSpace(window.TrayToolTip),
                 $"= \"{window.TrayToolTip}\"");
 
-            // Вкладки: «Общие», «Исключения», «Принудительно», «Клавиши», «Помощь», «О программе».
+            // Вкладки: «Общие», «Клавиши», «Словари», «О программе».
             var headers = window.TabHeaders;
-            Check("вкладок шесть", window.TabsCount == 6, $"= {window.TabsCount}");
+            Check("вкладок четыре", window.TabsCount == 4, $"= {window.TabsCount}");
             Check("первая вкладка называется «Общие»", headers[0] == "Общие", $"= \"{headers[0]}\"");
             Check("есть вкладка «Клавиши»", headers.Contains("Клавиши"),
                 $"= [{string.Join(", ", headers)}]");
-            Check("есть вкладка «Помощь»", headers.Contains("Помощь"),
+            Check("есть вкладка «Словари»", headers.Contains("Словари"),
                 $"= [{string.Join(", ", headers)}]");
             Check("есть вкладка «О программе»", headers.Contains("О программе"),
                 $"= [{string.Join(", ", headers)}]");
@@ -139,8 +139,8 @@ internal static class Program
             Check("обе пары решены", quickWindow.PendingCount == 0);
             quickWindow.Close();
 
-            // «Помощь»: заголовок и настоящий путь к логу, а не заглушка из XAML.
-            Check("на вкладке «Помощь» есть заголовок", window.HelpHeader == "Как пользоваться",
+            // «Общая справка» переехала на вкладку «О программе»: заголовок и настоящий путь к логу.
+            Check("на вкладке «О программе» есть заголовок справки", window.HelpHeader == "Как пользоваться",
                 $"= \"{window.HelpHeader}\"");
             Check("в «Помощи» указан настоящий путь к логу",
                 Path.IsPathRooted(window.HelpLogPath)
@@ -180,7 +180,7 @@ internal static class Program
             Check("версия совпадает со сборкой",
                 window.AboutVersionLabel == $"Версия {asmVersion}",
                 $"окно \"{window.AboutVersionLabel}\", сборка \"{asmVersion}\"");
-            Check("автор указан", window.AboutAuthorLabel == "Кондратьев Михаил",
+            Check("автор указан", window.AboutAuthorLabel == "Михаил Кондратьев",
                 $"= \"{window.AboutAuthorLabel}\"");
 
             window.TypeWordAndClickAdd("ghbdtn");

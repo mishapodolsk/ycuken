@@ -155,180 +155,6 @@
                 </Grid>
             </TabItem>
 
-            <TabItem Header="Исключения">
-                <Grid Margin="4,14,4,0">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" MinHeight="80" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" MinHeight="230" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-
-                    <TextBlock x:Name="WordsHeaderText" Grid.Row="0" FontWeight="SemiBold"
-                               Text="Слова, которые не переключаю" />
-
-                    <TextBlock Grid.Row="1" Margin="0,4,0,0" TextWrapping="Wrap" Foreground="#6B7280"
-                               Text="Слово добавляется в том виде, в каком вы его набираете. Если дважды отменить автоправку клавишей Pause, слово попадёт сюда само." />
-
-                    <Grid Grid.Row="2" Margin="0,8,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBox x:Name="WordInput" Grid.Column="0" Height="30" Padding="6,4"
-                                 VerticalContentAlignment="Center" KeyDown="OnWordInputKeyDown" />
-                        <Button x:Name="WordAddButton" Grid.Column="1" Content="Добавить" Width="96" Height="30"
-                                Margin="8,0,0,0" Click="OnAddWordClick" />
-                    </Grid>
-
-                    <Grid Grid.Row="3" Margin="0,8,0,0">
-                        <ListBox x:Name="WordList"
-                                 BorderBrush="#E5E7EB" BorderThickness="1" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <Grid Margin="0,2">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{Binding}" VerticalAlignment="Center" />
-                                        <Button Grid.Column="1" Content="Убрать" FontSize="11" Padding="8,2" Margin="8,0,0,0"
-                                                Tag="{Binding}" Click="OnRemoveWordClick" />
-                                    </Grid>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-
-                        <TextBlock x:Name="WordsEmptyHint" Margin="14" Foreground="#9CA3AF" TextWrapping="Wrap"
-                                   VerticalAlignment="Top"
-                                   Text="Пока пусто. Добавьте слово выше — или отмените автоправку дважды, и оно попадёт сюда само." />
-                    </Grid>
-
-                    <TextBlock x:Name="ProcessesHeaderText" Grid.Row="5" Margin="0,20,0,0" FontWeight="SemiBold"
-                               Text="Программы, где переключение выключено" />
-
-                    <TextBlock Grid.Row="6" Margin="0,4,0,0" TextWrapping="Wrap" Foreground="#6B7280"
-                               Text="Выберите работающую программу из списка или впишите имя процесса руками — например notepad." />
-
-                    <Grid Grid.Row="7" Margin="0,8,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <ComboBox x:Name="ProcessPicker" Grid.Column="0" Height="30" IsEditable="True"
-                                  IsTextSearchEnabled="True" StaysOpenOnEdit="True" />
-                        <Button x:Name="ProcessAddButton" Grid.Column="1" Content="Добавить" Width="96" Height="30"
-                                Margin="8,0,0,0" Click="OnAddProcessClick" />
-                    </Grid>
-
-                    <ListBox x:Name="ProcessList" Grid.Row="8" Margin="0,8,0,0"
-                             BorderBrush="#E5E7EB" BorderThickness="1" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <Grid Margin="0,2">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{Binding}" VerticalAlignment="Center" />
-                                    <Button Grid.Column="1" Content="Убрать" FontSize="11" Padding="8,2" Margin="8,0,0,0"
-                                            Tag="{Binding}" Click="OnRemoveProcessClick" />
-                                </Grid>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-
-                    <TextBlock Grid.Row="9" Margin="0,10,0,0" TextWrapping="Wrap" Foreground="#6B7280"
-                               Text="Поля паролей распознаются всегда, независимо от этих списков." />
-                </Grid>
-            </TabItem>
-
-            <TabItem Header="Принудительно">
-                <Grid Margin="4,14,4,0">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" MinHeight="150" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-
-                    <TextBlock x:Name="ForcedHeaderText" Grid.Row="0" FontWeight="SemiBold"
-                               Text="Слова, которые переключаю всегда" />
-
-                    <TextBlock Grid.Row="1" Margin="0,4,0,0" TextWrapping="Wrap" Foreground="#6B7280"
-                               Text="Обычно программа решает сама и короткие слова оставляет как есть. Здесь решение за вами: набрали «z» — получили «я», и подсказка не спрашивается." />
-
-                    <Grid Grid.Row="2" Margin="0,12,0,0">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Что набираю"
-                                   Foreground="#6B7280" Margin="2,0,0,4" />
-                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Что должно получиться"
-                                   Foreground="#6B7280" Margin="2,0,0,4" />
-
-                        <TextBox x:Name="ForcedTypedInput" Grid.Row="1" Grid.Column="0" Height="30"
-                                 Padding="6,4" VerticalContentAlignment="Center"
-                                 KeyDown="OnForcedInputKeyDown" />
-
-                        <TextBlock Grid.Row="1" Grid.Column="1" Text="→" Margin="10,0" FontSize="15"
-                                   Foreground="#6B7280" VerticalAlignment="Center" />
-
-                        <TextBox x:Name="ForcedTargetInput" Grid.Row="1" Grid.Column="2" Height="30"
-                                 Padding="6,4" VerticalContentAlignment="Center"
-                                 KeyDown="OnForcedInputKeyDown" />
-
-                        <Button x:Name="ForcedAddButton" Grid.Row="1" Grid.Column="3" Content="Добавить"
-                                Width="96" Height="30" Margin="8,0,0,0" Click="OnAddForcedClick" />
-                    </Grid>
-
-                    <Grid Grid.Row="3" Margin="0,10,0,0">
-                        <ListBox x:Name="ForcedList"
-                                 BorderBrush="#E5E7EB" BorderThickness="1" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <Grid Margin="0,2">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Typed}" />
-                                            <TextBlock Text="  →  " Foreground="#9CA3AF" />
-                                            <TextBlock Text="{Binding Target}" FontWeight="SemiBold" />
-                                        </StackPanel>
-                                        <Button Grid.Column="1" Content="Убрать" FontSize="11" Padding="8,2" Margin="8,0,0,0"
-                                                Tag="{Binding Typed}" Click="OnRemoveForcedClick" />
-                                    </Grid>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-
-                        <TextBlock x:Name="ForcedEmptyHint" Margin="14" Foreground="#9CA3AF" TextWrapping="Wrap"
-                                   VerticalAlignment="Top"
-                                   Text="Пока пусто. Пример: слева «ghbdtn», справа «привет» — тогда слово исправится даже там, где подсказка сомневается." />
-                    </Grid>
-
-                    <TextBlock Grid.Row="4" Margin="0,10,0,0" TextWrapping="Wrap" Foreground="#6B7280"
-                               Text="Срабатывает на любом разделителе (пробел, Enter, знак препинания) и по клавише Pause. Обе стороны — только буквы: слово набирается до разделителя." />
-                </Grid>
-            </TabItem>
-
             <TabItem Header="Клавиши">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="4,14,4,6">
@@ -358,10 +184,189 @@
                 </ScrollViewer>
             </TabItem>
 
-            <TabItem Header="Помощь">
+            <TabItem Header="Словари">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="4,14,4,6">
-                        <TextBlock x:Name="HelpHeaderText" Text="Как пользоваться" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock Text="Словари" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Foreground="#4B5563"
+                                   Text="Три списка в одном месте: слова, которые не переключаю, программы, где переключение выключено целиком, и пары «набрал → получилось» для слов, которые нужно переключать всегда." />
+
+                        <Border Margin="0,16,0,0" Padding="14" CornerRadius="8"
+                                Background="#F7F7F6" BorderBrush="#E7E5E4" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock x:Name="WordsHeaderText" FontWeight="SemiBold"
+                                           Text="Слова, которые не переключаю" />
+                                <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Foreground="#6B7280" FontSize="12"
+                                           Text="Слово добавляется в том виде, в каком вы его набираете. Если дважды отменить автоправку клавишей Pause, слово попадёт сюда само." />
+                                <Grid Margin="0,10,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="WordInput" Grid.Column="0" Height="30" Padding="6,4"
+                                             VerticalContentAlignment="Center" KeyDown="OnWordInputKeyDown" />
+                                    <Button x:Name="WordAddButton" Grid.Column="1" Content="Добавить" Width="96" Height="30"
+                                            Margin="8,0,0,0" Click="OnAddWordClick" />
+                                </Grid>
+                                <Grid Margin="0,8,0,0" Height="118">
+                                    <ListBox x:Name="WordList" BorderBrush="#E5E7EB" BorderThickness="1"
+                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,2">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{Binding}" VerticalAlignment="Center" />
+                                                    <Button Grid.Column="1" Content="Убрать" FontSize="11" Padding="8,2" Margin="8,0,0,0"
+                                                            Tag="{Binding}" Click="OnRemoveWordClick" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                    <TextBlock x:Name="WordsEmptyHint" Margin="14" Foreground="#9CA3AF" TextWrapping="Wrap"
+                                               VerticalAlignment="Top"
+                                               Text="Пока пусто. Добавьте слово выше — или отмените автоправку дважды, и оно попадёт сюда само." />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Margin="0,12,0,0" Padding="14" CornerRadius="8"
+                                Background="#FBFBFB" BorderBrush="#EDEDED" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock x:Name="ProcessesHeaderText" FontWeight="SemiBold"
+                                           Text="Программы, где переключение выключено" />
+                                <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Foreground="#6B7280" FontSize="12"
+                                           Text="Выберите работающую программу из списка или впишите имя процесса руками — например notepad." />
+                                <Grid Margin="0,10,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="ProcessPicker" Grid.Column="0" Height="30" IsEditable="True"
+                                              IsTextSearchEnabled="True" StaysOpenOnEdit="True" />
+                                    <Button x:Name="ProcessAddButton" Grid.Column="1" Content="Добавить" Width="96" Height="30"
+                                            Margin="8,0,0,0" Click="OnAddProcessClick" />
+                                </Grid>
+                                <ListBox x:Name="ProcessList" Margin="0,8,0,0" Height="106"
+                                         BorderBrush="#E5E7EB" BorderThickness="1" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,2">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding}" VerticalAlignment="Center" />
+                                                <Button Grid.Column="1" Content="Убрать" FontSize="11" Padding="8,2" Margin="8,0,0,0"
+                                                        Tag="{Binding}" Click="OnRemoveProcessClick" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="#6B7280" FontSize="12"
+                                           Text="Поля паролей распознаются всегда, независимо от этих списков." />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Margin="0,12,0,0" Padding="14" CornerRadius="8"
+                                Background="#F7F7F6" BorderBrush="#E7E5E4" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock x:Name="ForcedHeaderText" FontWeight="SemiBold"
+                                           Text="Слова, которые переключаю всегда" />
+                                <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Foreground="#6B7280" FontSize="12"
+                                           Text="Обычно программа решает сама и короткие слова оставляет как есть. Здесь решение за вами: набрали «z» — получили «я», и подсказка не спрашивается." />
+                                <Grid Margin="0,10,0,0">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Что набираю"
+                                               Foreground="#6B7280" Margin="2,0,0,4" />
+                                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Что должно получиться"
+                                               Foreground="#6B7280" Margin="2,0,0,4" />
+
+                                    <TextBox x:Name="ForcedTypedInput" Grid.Row="1" Grid.Column="0" Height="30"
+                                             Padding="6,4" VerticalContentAlignment="Center"
+                                             KeyDown="OnForcedInputKeyDown" />
+
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Text="→" Margin="10,0" FontSize="15"
+                                               Foreground="#6B7280" VerticalAlignment="Center" />
+
+                                    <TextBox x:Name="ForcedTargetInput" Grid.Row="1" Grid.Column="2" Height="30"
+                                             Padding="6,4" VerticalContentAlignment="Center"
+                                             KeyDown="OnForcedInputKeyDown" />
+
+                                    <Button x:Name="ForcedAddButton" Grid.Row="1" Grid.Column="3" Content="Добавить"
+                                            Width="96" Height="30" Margin="8,0,0,0" Click="OnAddForcedClick" />
+                                </Grid>
+                                <Grid Margin="0,10,0,0" Height="106">
+                                    <ListBox x:Name="ForcedList"
+                                             BorderBrush="#E5E7EB" BorderThickness="1" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,2">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Typed}" />
+                                                        <TextBlock Text="  →  " Foreground="#9CA3AF" />
+                                                        <TextBlock Text="{Binding Target}" FontWeight="SemiBold" />
+                                                    </StackPanel>
+                                                    <Button Grid.Column="1" Content="Убрать" FontSize="11" Padding="8,2" Margin="8,0,0,0"
+                                                            Tag="{Binding Typed}" Click="OnRemoveForcedClick" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                    <TextBlock x:Name="ForcedEmptyHint" Margin="14" Foreground="#9CA3AF" TextWrapping="Wrap"
+                                               VerticalAlignment="Top"
+                                               Text="Пока пусто. Пример: слева «ghbdtn», справа «привет» — тогда слово исправится даже там, где подсказка сомневается." />
+                                </Grid>
+                                <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="#6B7280" FontSize="12"
+                                           Text="Срабатывает на любом разделителе (пробел, Enter, знак препинания) и по клавише Pause. Обе стороны — только буквы: слово набирается до разделителя." />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="О программе">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="4,14,4,6">
+                        <Image Source="Assets/logo-wordmark.png" Width="380" HorizontalAlignment="Left" />
+
+                        <Border Margin="0,18,0,0" Padding="14" CornerRadius="8"
+                                Background="#F7F7F6" BorderBrush="#E7E5E4" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock x:Name="AboutVersionText" Text="Версия —"
+                                           FontSize="15" FontWeight="SemiBold" />
+                                <TextBlock Text="Автономный файл: .NET 8 / WPF, установка не требуется"
+                                           Foreground="#6B7280" Margin="0,6,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="Разработчик" FontWeight="SemiBold" Margin="0,20,0,6" />
+                        <TextBlock x:Name="AboutAuthorText" Text="Михаил Кондратьев" FontSize="15" />
+                        <TextBlock Text="при участии DeepSeek" Foreground="#6B7280" Margin="0,4,0,0" />
+                        <TextBlock Margin="0,10,0,0" TextWrapping="Wrap" Foreground="#9CA3AF" FontSize="11"
+                                   Text="© 2026 Михаил Кондратьев при участии DeepSeek" />
+
+                        <TextBlock Margin="0,16,0,0" TextWrapping="Wrap" Foreground="#4B5563"
+                                   Text="Программа читает клавиатуру на системном уровне и меняет раскладку, только когда слово набрано не в той раскладке. Поля паролей и программы из исключений не трогаются." />
+
+                        <TextBlock x:Name="HelpHeaderText" Text="Как пользоваться" FontSize="20" FontWeight="SemiBold"
+                                   Margin="0,26,0,0" />
                         <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Foreground="#4B5563"
                                    Text="Йцукен читает клавиатуру и переключает раскладку, когда слово набрано не в той. Настраивать каждую программу не нужно: он работает везде, где есть обычное поле ввода." />
 
@@ -374,7 +379,7 @@
                                 <TextBlock Margin="0,6,0,0" TextWrapping="Wrap"
                                            Text="Знак внутри слова считается буквой чужой раскладки: «rj,ehf» превращается в «кобура». Запятая в конце фразы остаётся запятой: «ghbdtn,» — это «привет,»." />
                                 <TextBlock Margin="0,6,0,0" TextWrapping="Wrap"
-                                           Text="Слова из одной-двух букв программа не трогает: угадывать в них нечего. Если какое-то короткое слово нужно переключать всегда — добавьте пару на вкладке «Принудительно»." />
+                                           Text="Слова из одной-двух букв программа не трогает: угадывать в них нечего. Если какое-то короткое слово нужно переключать всегда — добавьте пару в разделе «Слова, которые переключаю всегда» на вкладке «Словари»." />
                                 <TextBlock Margin="0,6,0,0" TextWrapping="Wrap"
                                            Foreground="#6B7280"
                                            Text="Включить и выключить можно кнопкой на вкладке «Общие», пунктом меню в трее или вовсе не включать — тогда останутся только горячие клавиши." />
@@ -408,9 +413,9 @@
                         <Border Margin="0,12,0,0" Padding="14" CornerRadius="8"
                                 Background="#FBFBFB" BorderBrush="#EDEDED" BorderThickness="1">
                             <StackPanel>
-                                <TextBlock Text="Исключения и обучение" FontWeight="SemiBold" />
+                                <TextBlock Text="Словари и обучение" FontWeight="SemiBold" />
                                 <TextBlock Margin="0,6,0,0" TextWrapping="Wrap"
-                                           Text="На вкладке «Исключения» два списка: слова, которые не переключаются, и программы, где переключение выключено целиком. Слово можно добавить руками, а можно дважды отменить автоправку клавишей Pause — программа запомнит и больше не будет спорить." />
+                                           Text="На вкладке «Словари» три списка: слова, которые не переключаются, программы, где переключение выключено целиком, и принудительные пары «что набрали → что получилось». Слово можно добавить руками, а можно дважды отменить автоправку клавишей Pause — программа запомнит и больше не будет спорить." />
                                 <TextBlock Margin="0,6,0,0" TextWrapping="Wrap"
                                            Text="Поля паролей и менеджеры паролей не трогаются никогда — автопереключение в них просто не работает." />
                                 <TextBlock Margin="0,6,0,0" TextWrapping="Wrap"
@@ -446,33 +451,6 @@
                 </ScrollViewer>
             </TabItem>
 
-            <TabItem Header="О программе">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="4,14,4,6">
-                        <Image Source="Assets/logo-wordmark.png" Width="380" HorizontalAlignment="Left" />
-
-                        <Border Margin="0,18,0,0" Padding="14" CornerRadius="8"
-                                Background="#F7F7F6" BorderBrush="#E7E5E4" BorderThickness="1">
-                            <StackPanel>
-                                <TextBlock x:Name="AboutVersionText" Text="Версия —"
-                                           FontSize="15" FontWeight="SemiBold" />
-                                <TextBlock Text="Автономный файл: .NET 8 / WPF, установка не требуется"
-                                           Foreground="#6B7280" Margin="0,6,0,0" TextWrapping="Wrap" />
-                            </StackPanel>
-                        </Border>
-
-                        <TextBlock Text="Разработчик" FontWeight="SemiBold" Margin="0,20,0,6" />
-                        <TextBlock x:Name="AboutAuthorText" Text="Кондратьев Михаил" FontSize="15" />
-                        <TextBlock Text="при участии DeepSeek" Foreground="#6B7280" Margin="0,4,0,0" />
-
-                        <TextBlock Margin="0,20,0,0" TextWrapping="Wrap" Foreground="#4B5563"
-                                   Text="Программа читает клавиатуру на системном уровне и меняет раскладку, только когда слово набрано не в той раскладке. Поля паролей и программы из исключений не трогаются." />
-
-                        <TextBlock Margin="0,10,0,0" TextWrapping="Wrap" Foreground="#9CA3AF" FontSize="11"
-                                   Text="© 2026 Кондратьев Михаил" />
-                    </StackPanel>
-                </ScrollViewer>
-            </TabItem>
         </TabControl>
     </Grid>
 </Window>

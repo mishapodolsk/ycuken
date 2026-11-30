@@ -54,7 +54,7 @@ $licenseText = switch ($License.ToUpperInvariant()) {
     'MIT' { @"
 MIT License
 
-Copyright (c) 2026 Михаил Кондратьев
+Copyright (c) 2026 Михаил Кондратьев при участии DeepSeek
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
