@@ -95,7 +95,7 @@ $ownerForLinks = if ($Owner) { $Owner } else { 'OWNER' }
 $repoUrl = "https://github.com/$ownerForLinks/$Repo"
 
 # Страница подставляет настоящие ссылки при публикации.
-$pageHtml = Get-Content (Join-Path $root 'site\index.html') -Raw -Encoding UTF8
+$pageHtml = Get-Content (Join-Path $root 'docs\index.html') -Raw -Encoding UTF8
 $pageHtml = $pageHtml.Replace('__REPO__', $repoUrl).
     Replace('__LATEST__', "$repoUrl/releases/latest").
     Replace('__RELEASES__', "$repoUrl/releases").
@@ -107,7 +107,7 @@ $files['README.md'] = Get-Content (Join-Path $root 'Ycuken\README.md') -Raw -Enc
 $files['LICENSE'] = $licenseText
 $files['.gitignore'] = $ignoreText
 $files['.gitattributes'] = "* text=auto`n*.png binary`n*.ico binary`n*.exe binary`n*.zip binary`n"
-$files['site/index.html'] = $pageHtml
+$files['docs/index.html'] = $pageHtml
 
 foreach ($dir in @('Ycuken', 'Tools')) {
     Get-ChildItem (Join-Path $root $dir) -Recurse -File |
@@ -118,7 +118,7 @@ foreach ($dir in @('Ycuken', 'Tools')) {
 $shots = Join-Path $root '.tmp\shots'
 if (Test-Path $shots) {
     Get-ChildItem $shots -File -Filter '*.png' | ForEach-Object {
-        $files["site/screens/$($_.Name)"] = [IO.File]::ReadAllBytes($_.FullName)
+        $files["docs/screens/$($_.Name)"] = [IO.File]::ReadAllBytes($_.FullName)
     }
 }
 
@@ -126,7 +126,7 @@ $notes = Get-Content (Join-Path $root "Ycuken\release-notes-$version.md") -Raw -
 $sums = (Get-Content (Join-Path $root "Ycuken-$version.sha256.txt") -Raw -Encoding UTF8).Trim()
 $notes = $notes.Replace('{{SHA256}}', $sums)
 
-Write-Host ("  файлов в репозиторий: {0}, из них страниц: {1}" -f $files.Count, ($files.Keys | Where-Object { $_ -like 'site/*' }).Count)
+Write-Host ("  файлов в репозиторий: {0}, из них страниц: {1}" -f $files.Count, ($files.Keys | Where-Object { $_ -like 'docs/*' }).Count)
 
 if ($DryRun) {
     Write-Host ''
@@ -313,7 +313,7 @@ foreach ($file in $releaseFiles) {
 if (-not $SkipPages) {
     Write-Host '  включаем GitHub Pages...' -ForegroundColor Gray
     $pages = Invoke-GitHub -Method GET -Path "/repos/$Owner/$Repo/pages" -AllowMissing
-    $wanted = @{ source = @{ branch = $branch; path = '/site' } }
+    $wanted = @{ source = @{ branch = $branch; path = '/docs' } }
     if ($pages) {
         Invoke-GitHub -Method PUT -Path "/repos/$Owner/$Repo/pages" -Body $wanted | Out-Null
     }

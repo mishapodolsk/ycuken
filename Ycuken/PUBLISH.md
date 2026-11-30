@@ -54,9 +54,9 @@ gh release create v0.8.0 --title "Йцукен 0.8.0" --notes-file release-notes
 ## 2. Страница-визитка: GitHub Pages
 
 Отдельный домен покупать не нужно. В репозитории включить Pages (ветка `main`, папка
-`/docs` или `/site`), и получить `https://<АККАУНТ>.github.io/ycuken/`.
+`/docs`), и получить `https://<АККАУНТ>.github.io/ycuken/`.
 
-Что должно быть на странице (шаблон лежит в `site/index.html`):
+Что должно быть на странице (шаблон лежит в `docs/index.html`):
 
 - одно предложение: что делает программа и для кого;
 - большая кнопка «Скачать для Windows» → `releases/latest`;
