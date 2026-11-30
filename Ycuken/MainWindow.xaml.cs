@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.IO;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
@@ -33,10 +34,9 @@ public partial class MainWindow : Window
     private string? _trayError;
 
     // Индексы вкладок: по ним же ходят пункты меню трея.
-    // Вкладок четыре: «Общие», «Клавиши», «Словари», «О программе».
-    private const int DictionariesTab = 1;
-    private const int KeyBindingsTab = 2;
-    private const int AboutTab = 3;
+    // Вкладок три: «Общие», «Настройки», «О программе».
+    private const int SettingsTab = 1;
+    private const int AboutTab = 2;
 
     // Короткие подписи для сводки на «Общих» и в «Помощи»: заголовки действий
     // в Hotkeys слишком длинные для строки «Pause — …».
@@ -51,6 +51,12 @@ public partial class MainWindow : Window
     // Состояние редактора клавиш: какие строки построены и какое действие ждёт нажатия.
     private readonly List<HotkeyRow> _hotkeyRows = new();
     private HotkeyAction? _captureAction;
+
+    // Сводка сочетаний: её видно на «Общих» и в окне инструкции.
+    private string _hotkeySummary = string.Empty;
+
+    // Инструкция — отдельное окно, одно на программу.
+    private HelpWindow? _helpWindow;
 
     // Кнопка включения: текст показывает действие, цвет — состояние.
     // Включено — тёмная «остановить», выключено — синяя «запустить».
@@ -69,10 +75,6 @@ public partial class MainWindow : Window
 
         TaglineText.Text = Brand.Tagline;
         AboutVersionText.Text = $"Версия {AppVersion()}";
-
-        // Путь к логу показываем настоящий: подсказка «где смотреть» бесполезна, если
-        // человек не может найти файл (каталог зависит от профиля и от переменных отладки).
-        HelpLogPathText.Text = Logger.LogPath;
 
         LogList.ItemsSource = log;
         WordList.ItemsSource = _words;
@@ -378,15 +380,16 @@ public partial class MainWindow : Window
         dictionariesItem.Click += (_, _) =>
         {
             ShowFromTray();
-            Tabs.SelectedIndex = DictionariesTab;
+            Tabs.SelectedIndex = SettingsTab;
+            ScrollToDictionaries();
         };
 
-        // Та же инструкция, что на вкладке: человек ищет помощь там, где ищут её всегда.
+        // Инструкция живёт в своём окне: на вкладке «О программе» осталась только кнопка.
         var helpItem = new MenuItem { Header = "Помощь…" };
         helpItem.Click += (_, _) =>
         {
             ShowFromTray();
-            Tabs.SelectedIndex = AboutTab;
+            OpenHelp();
         };
 
         // Клавиши заняты в другой программе — человеку нужно туда, а не в «Общие».
@@ -394,7 +397,8 @@ public partial class MainWindow : Window
         keysItem.Click += (_, _) =>
         {
             ShowFromTray();
-            Tabs.SelectedIndex = KeyBindingsTab;
+            Tabs.SelectedIndex = SettingsTab;
+            ScrollToHotkeys();
         };
 
         _autoStartItem = new MenuItem
@@ -477,7 +481,7 @@ public partial class MainWindow : Window
     {
         // Список работающих программ берём в момент открытия вкладки, а не при старте:
         // к этому моменту он уже актуален.
-        if (Tabs.SelectedIndex == DictionariesTab && e.OriginalSource == Tabs)
+        if (Tabs.SelectedIndex == SettingsTab && e.OriginalSource == Tabs)
             RefreshProcessPicker();
     }
 
@@ -497,8 +501,11 @@ public partial class MainWindow : Window
             : $"Слова, которые не переключаю — {_words.Count}";
 
         WordsEmptyHint.Visibility = _words.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        WordList.Visibility = _words.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
 
         ProcessesHeaderText.Text = $"Программы, где переключение выключено — {_processes.Count}";
+        ProcessesEmptyHint.Visibility = _processes.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        ProcessList.Visibility = _processes.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void RefreshForced()
@@ -512,6 +519,7 @@ public partial class MainWindow : Window
             : $"Слова, которые переключаю всегда — {_forced.Count}";
 
         ForcedEmptyHint.Visibility = _forced.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        ForcedList.Visibility = _forced.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void OnForcedInputKeyDown(object sender, KeyEventArgs e)
@@ -899,16 +907,212 @@ public partial class MainWindow : Window
 
     public string AboutAuthorLabel => AboutAuthorText.Text;
 
-    // Для smoke-теста «Помощи»: заголовок, путь к логу и пункты меню трея.
-    public string HelpHeader => HelpHeaderText.Text;
+    /// <summary>
+    /// Кнопки на вкладке «О программе». Должна остаться одна — «Как пользоваться»:
+    /// «ЧИТАЙ-МЕНЯ.txt» рядом с программой открывается из проводника, а не из окна.
+    /// </summary>
+    public IReadOnlyList<string> AboutButtonLabels
+    {
+        get
+        {
+            Tabs.SelectedIndex = AboutTab;
+            UpdateLayout();
 
-    public string HelpLogPath => HelpLogPathText.Text;
+            var found = new List<string>();
+            CollectButtons(AboutScroll, found);
+            return found;
+        }
+    }
+
+    private static void CollectButtons(DependencyObject? node, List<string> into)
+    {
+        if (node is null) return;
+
+        if (node is Button { Content: string text }) into.Add(text);
+
+        var count = System.Windows.Media.VisualTreeHelper.GetChildrenCount(node);
+        for (var i = 0; i < count; i++)
+        {
+            CollectButtons(System.Windows.Media.VisualTreeHelper.GetChild(node, i), into);
+        }
+    }
+
+    // Инструкция — отдельное окно (HelpWindow): её текст и путь к журналу живут там.
 
     public IReadOnlyList<string> TrayMenuHeaders =>
         Tray.ContextMenu?.Items.OfType<MenuItem>()
             .Select(item => item.Header as string ?? string.Empty)
             .ToList()
         ?? new List<string>();
+
+    // --- Инструкция ----------------------------------------------------------
+
+    /// <summary>
+    /// Открыть «Как пользоваться». Окно одно: повторный вызов поднимает уже открытое,
+    /// иначе на каждый клик появлялось бы новое.
+    /// </summary>
+    public HelpWindow OpenHelp()
+    {
+        if (_helpWindow is { IsLoaded: true } existing)
+        {
+            existing.Activate();
+            return existing;
+        }
+
+        var help = new HelpWindow
+        {
+            HotkeySummary = _hotkeySummary,
+            LogPath = Logger.LogPath,
+        };
+
+        // Владелец нужен, чтобы инструкция не терялась за главным окном; невидимое
+        // окно владельцем быть не может.
+        if (IsVisible) help.Owner = this;
+
+        _helpWindow = help;
+        help.Closed += (_, _) => _helpWindow = null;
+        help.Show();
+        return help;
+    }
+
+    public bool HelpIsOpen => _helpWindow is { IsLoaded: true };
+
+    // Для smoke-теста прокрутки: страница длиннее окна и полоса прокрутки на месте.
+    public double OverviewScrollableHeight
+    {
+        get
+        {
+            Tabs.SelectedIndex = 0;
+            UpdateLayout();
+            return OverviewScroll.ScrollableHeight;
+        }
+    }
+
+    public double SettingsScrollableHeight
+    {
+        get
+        {
+            Tabs.SelectedIndex = SettingsTab;
+            UpdateLayout();
+            return SettingsScroll.ScrollableHeight;
+        }
+    }
+
+    public bool OverviewScrollBarVisible
+    {
+        get
+        {
+            Tabs.SelectedIndex = 0;
+            UpdateLayout();
+            return OverviewScroll.ComputedVerticalScrollBarVisibility == Visibility.Visible;
+        }
+    }
+
+    private void OnOpenHelpClick(object sender, RoutedEventArgs e) => OpenHelp();
+
+    // --- Прокрутка -----------------------------------------------------------
+
+    /// <summary>Показать раздел словарей: меню трея ведёт прямо к нему, а страница длинная.</summary>
+    public void ScrollToDictionaries() => BringIntoView(DictionariesSection);
+
+    /// <summary>Поднять страницу настроек к самому верху, к клавишам.</summary>
+    public void ScrollToHotkeys() => BringIntoView(KeyBindingsPanel);
+
+    /// <summary>
+    /// Прокрутить страницу так, чтобы элемент оказался у верхнего края: BringIntoView
+    /// сам выбирает минимальный сдвиг и оставляет заголовок раздела внизу экрана.
+    /// </summary>
+    private void BringIntoView(FrameworkElement target)
+    {
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+        {
+            try
+            {
+                var page = FindAncestor<ScrollViewer>(target);
+                if (page is null) return;
+
+                var top = target.TransformToAncestor(page).Transform(new Point(0, 0)).Y;
+                var offset = page.VerticalOffset + top - 8;
+                page.ScrollToVerticalOffset(Math.Max(0, Math.Min(offset, page.ScrollableHeight)));
+            }
+            catch (Exception ex)
+            {
+                Logger.Write(ex, "ScrollToSection");
+            }
+        }));
+    }
+
+    /// <summary>
+    /// Колесо над выпадающим списком не должно менять значение: человек листает страницу
+    /// и не ждёт, что настройка поменяется сама. Прокручиваем страницу.
+    /// </summary>
+    private void OnComboPreviewWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (sender is ComboBox { IsDropDownOpen: true }) return;
+        ForwardWheelToPage(sender, e);
+    }
+
+    /// <summary>
+    /// Колесо над списком листает список, пока ему есть куда; на краю — страницу.
+    /// Иначе прокрутка «застревает»: колесо крутится, а экран стоит.
+    /// </summary>
+    private void OnListPreviewWheel(object sender, MouseWheelEventArgs e)
+    {
+        var inner = FindDescendant<ScrollViewer>(sender as DependencyObject);
+        if (inner is null || inner.ScrollableHeight <= 0.5)
+        {
+            ForwardWheelToPage(sender, e);
+            return;
+        }
+
+        var atTop = inner.VerticalOffset <= 0.5 && e.Delta > 0;
+        var atBottom = inner.VerticalOffset >= inner.ScrollableHeight - 0.5 && e.Delta < 0;
+        if (atTop || atBottom)
+            ForwardWheelToPage(sender, e);
+    }
+
+    private static void ForwardWheelToPage(object sender, MouseWheelEventArgs e)
+    {
+        var page = FindAncestor<ScrollViewer>(sender as DependencyObject);
+        if (page is null) return;
+
+        e.Handled = true;
+        page.RaiseEvent(new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta)
+        {
+            RoutedEvent = MouseWheelEvent,
+            Source = page,
+        });
+    }
+
+    private static T? FindAncestor<T>(DependencyObject? node) where T : DependencyObject
+    {
+        while (node is not null)
+        {
+            if (node is T match) return match;
+            node = node is System.Windows.Media.Visual or System.Windows.Media.Media3D.Visual3D
+                ? System.Windows.Media.VisualTreeHelper.GetParent(node)
+                : LogicalTreeHelper.GetParent(node);
+        }
+
+        return null;
+    }
+
+    private static T? FindDescendant<T>(DependencyObject? node) where T : DependencyObject
+    {
+        if (node is null) return null;
+
+        var count = System.Windows.Media.VisualTreeHelper.GetChildrenCount(node);
+        for (var i = 0; i < count; i++)
+        {
+            var child = System.Windows.Media.VisualTreeHelper.GetChild(node, i);
+            if (child is T match) return match;
+
+            var nested = FindDescendant<T>(child);
+            if (nested is not null) return nested;
+        }
+
+        return null;
+    }
 
     // Для smoke-теста звука: список пресетов, выбранный, доступность и действия человека.
     public IReadOnlyList<string> SoundPresetTitles =>
@@ -1024,11 +1228,15 @@ public partial class MainWindow : Window
         HotkeyCaseText.Text = Of(HotkeyAction.ToggleCase);
         HotkeyTranslitText.Text = Of(HotkeyAction.Transliterate);
 
-        HelpHotkeysText.Text =
+        _hotkeySummary =
             Of(HotkeyAction.FixLastWord) + Environment.NewLine +
             Of(HotkeyAction.ConvertSelection) + Environment.NewLine +
             Of(HotkeyAction.ToggleCase) + Environment.NewLine +
             Of(HotkeyAction.Transliterate);
+
+        // Инструкция открыта — её список сочетаний тоже должен быть свежим.
+        if (_helpWindow is { IsLoaded: true } help)
+            help.HotkeySummary = _hotkeySummary;
     }
 
     /// <summary>Перейти в режим «жду сочетание»: следующее нажатие станет назначением.</summary>
@@ -1209,5 +1417,5 @@ public partial class MainWindow : Window
 
     public List<HotkeyBinding> CurrentKeyBindings => _engine.KeyBindings.Select(b => b.Clone()).ToList();
 
-    public string HotkeySummaryText => HelpHotkeysText.Text;
+    public string HotkeySummaryText => _hotkeySummary;
 }

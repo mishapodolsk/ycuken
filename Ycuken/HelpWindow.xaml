@@ -1,0 +1,99 @@
+<Window x:Class="Ycuken.HelpWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Йцукен — как пользоваться"
+        Width="660" Height="700"
+        MinWidth="520" MinHeight="420"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        FontFamily="Segoe UI"
+        FontSize="13">
+
+    <Grid Margin="20,16,20,14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" Style="{StaticResource PageScroll}">
+            <StackPanel x:Name="SectionsPanel" Margin="0,0,0,4">
+                <TextBlock Text="Как пользоваться" FontSize="22" FontWeight="SemiBold" />
+                <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Foreground="#4B5563"
+                           Text="Йцукен читает клавиатуру и переключает раскладку, когда слово набрано не в той. Настраивать каждую программу не нужно: он работает везде, где есть обычное поле ввода." />
+
+                <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Автопереключение" FontWeight="SemiBold" />
+                        <TextBlock Margin="0,6,0,0" TextWrapping="Wrap"
+                                   Text="Слово проверяется, когда вы нажимаете разделитель: пробел, Enter, Tab, цифру или знак вроде «!». Если программа уверена, что язык не тот, слово стирается, раскладка меняется и текст печатается правильно." />
+                        <TextBlock Margin="0,6,0,0" TextWrapping="Wrap"
+                                   Text="Знак внутри слова считается буквой чужой раскладки: «rj,ehf» превращается в «кобура». Запятая в конце фразы остаётся запятой: «ghbdtn,» — это «привет,»." />
+                        <TextBlock Margin="0,6,0,0" TextWrapping="Wrap"
+                                   Text="Слова из одной-двух букв программа не трогает: угадывать в них нечего. Если какое-то короткое слово нужно переключать всегда — добавьте пару в разделе «Слова, которые переключаю всегда» на вкладке «Настройки»." />
+                        <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Foreground="#6B7280"
+                                   Text="Включить и выключить можно кнопкой на вкладке «Общие», пунктом меню в трее или вовсе не включать — тогда останутся только горячие клавиши." />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardQuiet}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Горячие клавиши" FontWeight="SemiBold" />
+                        <TextBlock x:Name="HelpHotkeysText" Margin="0,8,0,0" TextWrapping="Wrap" Text="—" />
+                        <TextBlock Margin="0,10,0,0" TextWrapping="Wrap" Foreground="#6B7280"
+                                   Text="Клавиши работают и при выключенном автопереключении: это ручные команды. Переназначить их можно на вкладке «Настройки» — например, если Pause занята другой программой." />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Перевод выделенного текста" FontWeight="SemiBold" />
+                        <TextBlock Margin="0,6,0,0" TextWrapping="Wrap"
+                                   Text="Это команда, а не догадка. Программа не проверяет список исключений и не решает, похоже ли слово на ошибку: выделили — значит, переводим. Смешанный текст тоже переводится, каждая буква меняет раскладку." />
+                        <TextBlock Margin="0,6,0,0" TextWrapping="Wrap"
+                                   Text="Выделение читается через UI Automation, а если приложение так не умеет — тем же способом, что у вас: Ctrl+C. Буфер обмена потом возвращается на место, поэтому скопированное ранее не пропадёт." />
+                        <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Foreground="#6B7280"
+                                   Text="Если ничего не изменилось — скорее всего, текст не был выделен. В журнале будет строка «ничего не выделено»." />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardQuiet}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Словари и обучение" FontWeight="SemiBold" />
+                        <TextBlock Margin="0,6,0,0" TextWrapping="Wrap"
+                                   Text="На вкладке «Настройки» три списка: слова, которые не переключаются, программы, где переключение выключено целиком, и принудительные пары «что набрали → что получилось». Слово можно добавить руками, а можно дважды отменить автоправку клавишей Pause — программа запомнит и больше не будет спорить." />
+                        <TextBlock Margin="0,6,0,0" TextWrapping="Wrap"
+                                   Text="Поля паролей и менеджеры паролей не трогаются никогда — автопереключение в них просто не работает." />
+                        <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Foreground="#6B7280"
+                                   Text="Shift + Pause в поле пароля — исключение из правила: это ваша команда, и она выполнится." />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Если что-то не работает" FontWeight="SemiBold" />
+                        <TextBlock Margin="0,6,0,0" TextWrapping="Wrap"
+                                   Text="Журнал на вкладке «Общие» показывает, что программа сделала последним: какое слово переключила, где не стала. Там же строка «Раскладка активного окна» — по ней видно, переключилась ли раскладка на самом деле." />
+                        <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Text="Файл лога:" />
+                        <TextBlock x:Name="HelpLogPathText" Margin="0,2,0,0" FontFamily="Consolas"
+                                   FontSize="12" TextWrapping="Wrap" Foreground="#374151" Text="%LOCALAPPDATA%\Ycuken\app.log" />
+                        <TextBlock Margin="0,6,0,0" TextWrapping="Wrap"
+                                   Text="Иконка в трее: Windows 11 убирает значки новых программ в переполнение (^ у часов). Закрепить: Параметры → Персонализация → Панель задач → Другие значки." />
+                        <TextBlock Margin="0,6,0,0" TextWrapping="Wrap"
+                                   Text="Автозапуск включается тумблером на «Общих». Если Windows не даёт записать программу в раздел автозагрузки реестра, она положит ярлык в папку «Автозагрузка» — тумблер включится, а строка «Автозапуск:» покажет, каким способом." />
+                        <TextBlock Margin="0,6,0,0" TextWrapping="Wrap"
+                                   Text="Если иконку в трее поставить не удалось, окно не спрячется: иначе программу было бы не найти. Строка «Иконка в трее» на «Общих» показывает, создалась ли она." />
+                        <TextBlock Margin="0,6,0,0" TextWrapping="Wrap"
+                                   Text="Если программа исчезла из трея, она не пропала бесследно: следующий запуск напишет в журнале, когда оборвался прошлый сеанс и работала ли служба клавиатуры." />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Margin="0,14,0,0" TextWrapping="Wrap" Foreground="#9CA3AF" FontSize="11"
+                           Text="Подробности и список изменений — в файле «ЧИТАЙ-МЕНЯ.txt» из архива с программой." />
+            </StackPanel>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Закрыть" Width="110" Height="32" Click="OnCloseClick" />
+        </StackPanel>
+    </Grid>
+</Window>

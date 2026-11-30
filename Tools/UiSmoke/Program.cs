@@ -21,6 +21,13 @@ internal static class Program
     {
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
 
+        // Стили живут в Styles.xaml: приложение подключает их через App.xaml, а тест
+        // собирает своё Application — значит, ему словарь нужно положить самому.
+        app.Resources.MergedDictionaries.Add(new ResourceDictionary
+        {
+            Source = new Uri("pack://application:,,,/Ycuken;component/Styles.xaml", UriKind.Absolute),
+        });
+
         // Звук в тестах не нужен: он замедляет прогон и мешает на машине без устройства.
         SwitchSound.Enabled = false;
 
@@ -66,16 +73,29 @@ internal static class Program
             Check("подсказка трея не пустая", !string.IsNullOrWhiteSpace(window.TrayToolTip),
                 $"= \"{window.TrayToolTip}\"");
 
-            // Вкладки: «Общие», «Клавиши», «Словари», «О программе».
+            // Вкладки: «Общие», «Настройки», «О программе» — клавиши и словари теперь вместе.
             var headers = window.TabHeaders;
-            Check("вкладок четыре", window.TabsCount == 4, $"= {window.TabsCount}");
+            Check("вкладок три", window.TabsCount == 3, $"= {window.TabsCount}");
             Check("первая вкладка называется «Общие»", headers[0] == "Общие", $"= \"{headers[0]}\"");
-            Check("есть вкладка «Клавиши»", headers.Contains("Клавиши"),
-                $"= [{string.Join(", ", headers)}]");
-            Check("есть вкладка «Словари»", headers.Contains("Словари"),
-                $"= [{string.Join(", ", headers)}]");
-            Check("есть вкладка «О программе»", headers.Contains("О программе"),
-                $"= [{string.Join(", ", headers)}]");
+            Check("вторая вкладка называется «Настройки»", headers[1] == "Настройки",
+                $"= {string.Join(" | ", headers)}");
+            Check("третья вкладка называется «О программе»", headers[2] == "О программе",
+                $"= {string.Join(" | ", headers)}");
+            Check("вкладки «Клавиши» больше нет", !headers.Contains("Клавиши"),
+                $"= {string.Join(" | ", headers)}");
+            Check("вкладки «Словари» больше нет", !headers.Contains("Словари"),
+                $"= {string.Join(" | ", headers)}");
+
+            // Прокрутка: обе длинные страницы листаются, а не обрезаются по нижнему краю.
+            Check("«Общие» прокручиваются и полоса видна",
+                window.OverviewScrollableHeight > 1 && window.OverviewScrollBarVisible,
+                $"= {window.OverviewScrollableHeight:F0} px");
+            Check("«Настройки» прокручиваются",
+                window.SettingsScrollableHeight > 1, $"= {window.SettingsScrollableHeight:F0} px");
+
+            window.ScrollToDictionaries();
+            window.ScrollToHotkeys();
+            Check("переходы к словарям и клавишам не падают", true);
 
             // Горячие клавиши: строки редактора, назначение, отказ и режим ожидания.
             var hotkeyLabels = window.HotkeyLabels;
@@ -139,14 +159,28 @@ internal static class Program
             Check("обе пары решены", quickWindow.PendingCount == 0);
             quickWindow.Close();
 
-            // «Общая справка» переехала на вкладку «О программе»: заголовок и настоящий путь к логу.
-            Check("на вкладке «О программе» есть заголовок справки", window.HelpHeader == "Как пользоваться",
-                $"= \"{window.HelpHeader}\"");
-            Check("в «Помощи» указан настоящий путь к логу",
-                Path.IsPathRooted(window.HelpLogPath)
-                && string.Equals(Path.GetFileName(window.HelpLogPath), "app.log",
+            // Инструкция — отдельное окно: кнопка, разделы, путь к логу и свежие сочетания.
+            var help = window.OpenHelp();
+            help.UpdateLayout();
+
+            Check("«Как пользоваться» открывает отдельное окно", window.HelpIsOpen);
+            Check("в инструкции есть раздел «Автопереключение»",
+                help.SectionTitles.Contains("Автопереключение"),
+                $"= [{string.Join(" | ", help.SectionTitles)}]");
+            Check("в инструкции есть раздел «Если что-то не работает»",
+                help.SectionTitles.Contains("Если что-то не работает"));
+            Check("в инструкции указан настоящий путь к логу",
+                Path.IsPathRooted(help.LogPath)
+                && string.Equals(Path.GetFileName(help.LogPath), "app.log",
                     StringComparison.OrdinalIgnoreCase),
-                $"= \"{window.HelpLogPath}\"");
+                $"= \"{help.LogPath}\"");
+            Check("в инструкции свежая сводка клавиш",
+                help.HotkeySummary.Contains("Pause", StringComparison.Ordinal)
+                && help.HotkeySummary.Contains("ScrollLock", StringComparison.Ordinal),
+                $"= {help.HotkeySummary.Replace(Environment.NewLine, " / ")}");
+
+            help.Close();
+            Check("инструкция закрывается", !window.HelpIsOpen);
 
             // Инструкция должна открываться и из меню трея — там её и ищут.
             Check("в меню трея есть «Помощь»",
@@ -182,6 +216,15 @@ internal static class Program
                 $"окно \"{window.AboutVersionLabel}\", сборка \"{asmVersion}\"");
             Check("автор указан", window.AboutAuthorLabel == "Михаил Кондратьев",
                 $"= \"{window.AboutAuthorLabel}\"");
+
+            // На «О программе» из кнопок остаётся только инструкция; «ЧИТАЙ-МЕНЯ.txt» — просто файл рядом.
+            var aboutButtons = window.AboutButtonLabels;
+            Check("на «О программе» одна кнопка",
+                aboutButtons.Count == 1 && aboutButtons[0] == "Как пользоваться",
+                $"= [{string.Join(", ", aboutButtons)}]");
+            Check("кнопки «ЧИТАЙ-МЕНЯ.txt» больше нет",
+                aboutButtons.All(text => !text.Contains("ЧИТАЙ", StringComparison.OrdinalIgnoreCase)),
+                $"= [{string.Join(", ", aboutButtons)}]");
 
             window.TypeWordAndClickAdd("ghbdtn");
             Check("слово из окна попало в движок", engine.Exceptions.IsExcluded("ghbdtn"));

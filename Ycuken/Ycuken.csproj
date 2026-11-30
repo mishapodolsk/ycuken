@@ -13,7 +13,7 @@
     <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
     <Platforms>AnyCPU;x64</Platforms>
     <PlatformTarget>x64</PlatformTarget>
-    <Version>0.8.1</Version>
+    <Version>0.8.3</Version>
     <Product>Йцукен</Product>
     <AssemblyTitle>Йцукен</AssemblyTitle>
     <Company>Ycuken</Company>
