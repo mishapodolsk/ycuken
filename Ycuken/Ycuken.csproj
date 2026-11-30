@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>Ycuken</AssemblyName>
+    <RootNamespace>Ycuken</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
+    <Platforms>AnyCPU;x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <Version>0.8.0</Version>
+    <Product>Йцукен</Product>
+    <AssemblyTitle>Йцукен</AssemblyTitle>
+    <Company>Ycuken</Company>
+    <Description>Автопереключатель раскладки RU/EN для Windows</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\icon.ico" />
+    <Resource Include="Assets\logo-wordmark.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- ApiProbe проверяет движок без клавиатуры: обрабатывает нажатия и записывает вывод. -->
+    <InternalsVisibleTo Include="ApiProbe" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="H.NotifyIcon.Wpf" Version="2.3.2" />
+  </ItemGroup>
+
+</Project>

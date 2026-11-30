@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Йцукен — автопереключатель раскладки RU/EN для Windows</title>
+<meta name="description" content="Бесплатная утилита для Windows: набрали «ghbdtn» — печатается «привет». Переключает раскладку сама, работает в любой программе, настраиваемые горячие клавиши.">
+<!--
+  Страница проекта. Ссылки на репозиторий подставляет Ycuken/publish.ps1 при публикации:
+  https://github.com/misha/ycuken, https://github.com/misha/ycuken/releases/latest, https://github.com/misha/ycuken/releases, https://github.com/misha/ycuken/issues. Он же кладёт эту страницу в репозиторий
+  (папка site/) и включает GitHub Pages. Подробности — в Ycuken/PUBLISH.md.
+-->
+<style>
+  :root {
+    --ink: #111827; --muted: #6b7280; --line: #e5e7eb; --soft: #f7f7f6;
+    --accent: #2563eb; --accent-dark: #1d4ed8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); background: #fff;
+    font: 16px/1.55 "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 40px 24px 64px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .key {
+    width: 52px; height: 52px; border-radius: 12px; background: #374151;
+    color: #fff; font-size: 26px; font-weight: 600;
+    display: grid; place-items: center; box-shadow: 0 4px 0 #1f2937;
+  }
+  h1 { font-size: 34px; margin: 0; letter-spacing: -0.5px; }
+  .tagline { color: var(--muted); margin: 6px 0 0; }
+  .lead { font-size: 19px; margin: 26px 0 0; }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: 26px 0 0; }
+  .btn {
+    display: inline-block; padding: 14px 26px; border-radius: 10px;
+    background: var(--accent); color: #fff; text-decoration: none;
+    font-weight: 600; font-size: 17px;
+  }
+  .btn:hover { background: var(--accent-dark); }
+  .btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); font-weight: 500; }
+  .note { color: var(--muted); font-size: 14px; }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: 34px 0 0; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: var(--soft); }
+  .card h3 { margin: 0 0 6px; font-size: 16px; }
+  .card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  h2 { font-size: 22px; margin: 44px 0 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  code {
+    font-family: Consolas, ui-monospace, monospace; font-size: 13.5px;
+    background: #f3f4f6; padding: 2px 6px; border-radius: 5px; word-break: break-all;
+  }
+  .warn {
+    border-left: 3px solid #f59e0b; background: #fffbeb; padding: 12px 16px;
+    border-radius: 8px; font-size: 15px; margin: 18px 0 0;
+  }
+  footer { margin-top: 48px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 18px; }
+  a { color: var(--accent); }
+  .shots { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: start; }
+  figure { margin: 0; }
+  figure img {
+    display: block; width: 100%; height: auto; border: 1px solid var(--line);
+    border-radius: 10px; background: #fff;
+  }
+  figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+  .steps { padding-left: 22px; }
+  .steps li { margin: 6px 0; }
+  kbd {
+    font-family: Consolas, ui-monospace, monospace; font-size: 13px;
+    border: 1px solid #d1d5db; border-bottom-width: 2px; border-radius: 5px;
+    padding: 1px 6px; background: #fff;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="brand">
+    <div class="key">Й</div>
+    <div>
+      <h1>Йцукен</h1>
+      <p class="tagline">Автопереключатель раскладки RU/EN для Windows</p>
+    </div>
+  </div>
+
+  <p class="lead">
+    Набрали <code>ghbdtn</code> — программа печатает <code>привет</code> и сама
+    переключает раскладку. Работает в любой программе, установка не требуется.
+  </p>
+
+  <div class="cta">
+    <a class="btn" href="https://github.com/misha/ycuken/releases/latest">Скачать для Windows</a>
+    <a class="btn ghost" href="https://github.com/misha/ycuken/releases">Все версии</a>
+    <span class="note">Windows 10/11, 64-бит · один файл 69 МБ · без установки и без прав администратора</span>
+  </div>
+
+  <div class="warn">
+    Файл пока без цифровой подписи, поэтому SmartScreen скажет «Неизвестный издатель»:
+    «Подробнее» → «Выполнить в любом случае». Контрольные суммы — в каждом релизе,
+    исходный код открыт.
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Обе стороны одинаково</h3>
+      <p>Английский текст при русской раскладке исправляется в 96% случаев, русский при
+         английской — в 95%. Правильно набранный текст не трогается.</p>
+    </div>
+    <div class="card">
+      <h3>Клавиши — какие удобно</h3>
+      <p>Исправить слово, перевести выделенное, сменить регистр, транслитерировать.
+         Любое сочетание назначается на вкладке «Клавиши».</p>
+    </div>
+    <div class="card">
+      <h3>Учится на ваших правках</h3>
+      <p>После трёх исправлений клавишей Pause появляется карточка «запомнить»:
+         пара добавляется в правила одним нажатием.</p>
+    </div>
+    <div class="card">
+      <h3>Пароли не трогает</h3>
+      <p>Поля паролей и менеджеры паролей исключены всегда — независимо от настроек.
+         В сеть программа ничего не отправляет.</p>
+    </div>
+  </div>
+
+  <h2>Как это выглядит</h2>
+  <div class="shots">
+    <figure>
+      <img src="screens/keys.png" alt="Вкладка «Клавиши»: четыре действия, у каждого своё сочетание и кнопка «Изменить»">
+      <figcaption>Вкладка «Клавиши»: любое действие можно перевесить на другое сочетание.</figcaption>
+    </figure>
+    <figure>
+      <img src="screens/quick.png" alt="Окно быстрого добавления с парами «что набрали → что получилось»">
+      <figcaption>После трёх исправлений клавишей Pause — карточка «запомнить» в один клик.</figcaption>
+    </figure>
+  </div>
+
+  <h2>Как поставить</h2>
+  <ol class="steps">
+    <li>Скачать <code>Ycuken-0.8.0.exe</code> — это один файл, установщика нет.</li>
+    <li>Запустить. Значок появится в области уведомлений рядом с часами.</li>
+    <li>Печатать как обычно. Не то слово — <kbd>Pause</kbd>, и оно исправлено.</li>
+  </ol>
+
+  <h2>Проверить скачанное</h2>
+  <p>Сумма SHA-256 печатается рядом с файлом в релизе. Проверка в PowerShell:</p>
+  <p><code>Get-FileHash .\Ycuken-0.8.0.exe -Algorithm SHA256</code></p>
+
+  <h2>Что внутри</h2>
+  <table>
+    <tr><th>Файл</th><th>Для чего</th></tr>
+    <tr><td><code>Ycuken-0.8.0.exe</code></td><td>один файл, ничего не требует — просто запустить</td></tr>
+    <tr><td><code>Ycuken-0.8.0-portable.zip</code></td><td>папка целиком: распаковать и запустить <code>Ycuken.exe</code></td></tr>
+    <tr><td><code>Ycuken-0.8.0.sha256.txt</code></td><td>контрольные суммы обоих файлов</td></tr>
+  </table>
+
+  <footer>
+    Йцукен · Windows 10/11 x64 · настройки в <code>%APPDATA%\Ycuken\settings.json</code>,
+    журнал в <code>%LOCALAPPDATA%\Ycuken\app.log</code> ·
+    <a href="https://github.com/misha/ycuken">исходный код</a> ·
+    <a href="https://github.com/misha/ycuken/issues">сообщить об ошибке</a>
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<Window x:Class="Ycuken.QuickFixWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Йцукен — быстрое добавление"
+        Width="480" SizeToContent="Height"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Topmost="True"
+        FontFamily="Segoe UI"
+        FontSize="13">
+    <Border Padding="18,16,18,14" Background="White">
+        <StackPanel>
+            <TextBlock Text="Запомнить исправления?" FontSize="17" FontWeight="SemiBold" />
+            <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Foreground="#6B7280"
+                       Text="Вы поправили слова клавишей Pause. Можно запомнить пару — и в следующий раз программа исправит слово сама." />
+
+            <StackPanel x:Name="FixList" Margin="0,12,0,0" />
+
+            <CheckBox x:Name="ShowAgainCheck" Margin="0,14,0,0"
+                      Content="Показывать это окно после каждых трёх исправлений"
+                      Checked="OnShowAgainChanged" Unchecked="OnShowAgainChanged" />
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+                <Button Content="Открыть программу" Width="150" Height="30" Margin="0,0,8,0"
+                        Click="OnOpenMainClick" />
+                <Button Content="Закрыть" Width="100" Height="30" Click="OnCloseClick" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>
